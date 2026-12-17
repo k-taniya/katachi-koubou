@@ -1,0 +1,43 @@
+# カタチこうぼう
+
+> 小学生向けの無料ブラウザCAD。部品のリスト（JSON）を渡すと3Dモデルになり、Bambu Lab A1 mini（180×180×180mm）用のSTLを書き出せる。この文書は、AIエージェントが作品を作って渡すための説明。
+
+## エージェントのやること
+1. 下の「部品の書き方」と「印刷できる形にする決まり」に従って、作品のJSONを作る: {"name":"作品名(20字まで)","parts":[…]}
+2. そのJSONを UTF-8 → base64url（末尾の = は除く）にして、次のリンクを作る。手で書かず、必ずプログラムで作る。
+   https://k-taniya.github.io/katachi-koubou/#j=<base64url>
+3. 人にそのリンクを渡す。開くと作品が台に出て、手で直したり、印刷チェックをしたり、STLを保存したりできる。
+
+Python: import base64,json; print("https://k-taniya.github.io/katachi-koubou/#j="+base64.urlsafe_b64encode(json.dumps(work,ensure_ascii=False).encode()).decode().rstrip("="))
+JavaScript(Node): console.log("https://k-taniya.github.io/katachi-koubou/#j="+Buffer.from(JSON.stringify(work)).toString("base64url"))
+
+## ブラウザの中で動くエージェント
+ページを開いていれば、WebMCP の道具（katachi_rules, katachi_get_work, katachi_build, katachi_check, katachi_link）が使える。WebMCP が無い時は、同じ道具を JavaScript から呼べる: await window.katachi.call("katachi_build", {"name":"…","parts":[…]})
+
+## 使う人について
+小学生が使う。武器・人を傷つける物・こわすぎる物・食器・有名なキャラクターそのものは作らない。個人情報を作品に入れない。
+
+【部品の書き方】長さは全部mm。x=右, y=おく(手前がマイナス), z=上。床は z=0。作品の中心は x=0,y=0。
+{"shape":"形","name":"ひらがなの部品名","color":"色","at":[x,y,z],"size":[よこx,たてy,たかさz]} に、必要な時だけ次を足す:
+- "turn":[x軸,y軸,z軸の回転角度] 部品の中心で回る。size は回す前の大きさ。
+- "hole":true その形で、ほかの部品すべてに穴をあける(くりぬく)。
+- "mirror":true x=0 の線で左右反対側にも同じ物を作る(目・耳・手足・はね)。at の x はプラス側に書く。
+- "repeat":{"kind":"ring","n":6,"r":20} まるく並べる(at が輪の中心)。{"kind":"row","n":4,"dx":12} 横に並べる(at が列の中心)。{"kind":"stair","n":5,"dx":8,"dz":6} 階段状(at が1段目)。
+★ at の z は「回したあとの、いちばん下の高さ」。at の x,y は部品の中心。
+★ 回す向き: turn:[90,0,0] で上(+z)が手前(-y)を向く(円すいの先が手前へ。平たい heart・star・text などは、立って正面を向く)。turn:[-90,0,0] で上が奥へ。turn:[0,90,0] で上が右(+x)へ。turn の z は上から見て左まわり。
+形: box(opt.round=角の丸み mm) / cylinder 円柱(だ円柱も可) / sphere 球 / dome 半球(下が平ら) / cone 円すい(opt.top=先の太さ0〜0.95) / pyramid 四角すい(opt.top) / roof 三角屋根(棟がy方向) / slope 坂(+x側が高い) / poly 正多角形の柱(opt.sides 3〜12。star・flower・snow・poly は よことたてを同じ数にすると、その円に入る正しい形になる) / pill 両はしが丸い棒(縦向き) / egg 卵 / torus ドーナツ(寝かせた向き。size[2]=太さ) / tube 筒(size は外側の大きさ。opt.wall=壁の厚さmm。指輪の内径15mmなら size 20, wall 2.5) / heart / star(opt.points, opt.inner 0.2〜0.9) / flower(opt.petals) ※heart・star・flowerは opt.inset=ふちを内側へ縮めるmm も使える(小物入れの中のくりぬきは本体と同じsizeで inset 3、はまるふたは inset 3.4) / moon 三日月 / drop しずく / bolt いなずま / snow 雪の結晶(opt.style 0〜3) / text 文字(opt.text。ひらがな・カタカナ・漢字・英数字。size[0]×size[1] のわくに収まる) / gear 歯車(opt.teeth, opt.bore=軸穴mm。「外径÷(歯数+2)」が同じ歯車どうしがかみ合う) / vase 花びん・塔(opt.sides 0=丸, opt.twist 度, opt.belly -0.4〜0.8, opt.wall 0=中身あり) / lathe ろくろ(opt.profile=[[半径,高さ],…] 下から上へ, opt.wall=壁の厚さmm 0なら中身あり)
+色: red orange yellow green mint sky blue navy purple pink brown cream white gray black
+
+【印刷できる形にする決まり】
+1. いちばん下の部品は z=0 にぴったり。底は平らで広く。球や卵を床に置く時は z を -(高さの10%)にして少し沈める(z<0 は自動で切り取られて平らになる)。
+2. 部品どうしは必ず1mm以上重ねる。離れて浮いた部品を作らない。目や鼻は顔の表面に半分うめる。
+3. いちばん細い所も 2mm 以上。文字の高さ(size[1])は8mm以上、出っぱりは1.5mm以上。
+4. ななめ45度より横に張り出す形、宙に浮いた横棒はさける。大きく張り出す時は下に支えになる形を足す。
+5. 大きさは、頼みに書いてなければ 一番長い辺を40〜80mm。最大でも180mm。キーホルダーは厚さ3〜6mm、穴は直径5mm。
+6. 顔・正面は手前(-y)に向ける。平たい物(キーホルダー・かざり)は寝かせて、表を上(+z)に向ける。
+7. つばさ・ひれ・しっぽ・角は、根もとを体の中に3mm以上うめる。つばさは板(box)より drop・moon・heart などの形を厚さ4mm前後で立てて使い、下の端を体か床に近づけると、きれいで折れにくい。
+8. repeat と mirror は hole の部品にも使える。
+9. 部品は3〜35個。形の特ちょう(耳・しっぽ・つばさ・まど など)を2つ以上入れて、ひと目で何かわかるように。大きさの差をつけて、かわいく・かっこよく。
+
+## 例
+{"name":"うさぎキーホルダー","parts":[{"shape":"box","name":"いた","color":"mint","at":[0,0,0],"size":[44,56,3],"opt":{"round":14}},{"shape":"cylinder","name":"ひものあな","color":"gray","at":[0,23,-1],"size":[5,5,8],"hole":true},{"shape":"cylinder","name":"かお","color":"white","at":[0,-10,2.5],"size":[30,27,3]},{"shape":"cylinder","name":"みみ","color":"white","at":[7,9,2.5],"size":[9,22,3],"mirror":true,"turn":[0,0,-8]},{"shape":"cylinder","name":"め","color":"black","at":[6,-7,5],"size":[3.4,4.4,1.4],"mirror":true},{"shape":"heart","name":"はな","color":"pink","at":[0,-13,5],"size":[4.4,4,1.4]}]}

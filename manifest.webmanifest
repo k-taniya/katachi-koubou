@@ -1,0 +1,33 @@
+{
+ "name": "カタチこうぼう",
+ "short_name": "カタチこうぼう",
+ "description": "小学生がブロック・ねんど・ことばで3Dモデルをつくり、3Dプリンター用のSTLを書き出せる、無料のブラウザCAD。登録なし。",
+ "lang": "ja",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#ffcd38",
+ "theme_color": "#ffffff",
+ "categories": [
+  "education",
+  "kids"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
