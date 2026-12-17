@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "katachi-hiroba",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": false },
+  // SITE: アプリの公開先。APPROVE: "1"=大人が確認してから公開 / "0"=すぐ公開（通報2件で自動で下がる）
+  "vars": { "SITE": "https://k-taniya.github.io/katachi-koubou/", "APPROVE": "1" },
+  "d1_databases": [{ "binding": "DB", "database_name": "katachi-hiroba", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }]
+}

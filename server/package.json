@@ -1,0 +1,9 @@
+{
+  "name": "katachi-hiroba",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "wrangler dev --local", "db": "wrangler d1 migrations apply DB --remote", "deploy": "npm run db && wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": { "bindings": { "ADMIN_KEY": { "description": "管理画面（/admin）の合言葉。16文字以上で、ほかで使っていない物を自分で決めてください。" } } }
+}
