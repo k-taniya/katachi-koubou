@@ -12,7 +12,7 @@ Python: import base64,json; print("https://k-taniya.github.io/katachi-koubou/#j=
 JavaScript(Node): console.log("https://k-taniya.github.io/katachi-koubou/#j="+Buffer.from(JSON.stringify(work)).toString("base64url"))
 
 ## ブラウザの中で動くエージェント
-ページを開いていれば、WebMCP の道具（katachi_rules, katachi_get_work, katachi_build, katachi_check, katachi_link）が使える。WebMCP が無い時は、同じ道具を JavaScript から呼べる: await window.katachi.call("katachi_build", {"name":"…","parts":[…]})
+ページを開いていれば、ブラウザの WebMCP（Chrome で試験中）の道具（katachi_rules, katachi_get_work, katachi_build, katachi_check, katachi_link）が使える。WebMCP が無い時は、同じ道具を JavaScript から呼べる: await window.katachi.call("katachi_build", {"name":"…","parts":[…]})
 
 ## 使う人について
 小学生が使う。武器・人を傷つける物・こわすぎる物・食器・有名なキャラクターそのものは作らない。個人情報を作品に入れない。
